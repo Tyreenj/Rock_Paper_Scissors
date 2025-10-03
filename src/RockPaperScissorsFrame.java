@@ -69,13 +69,14 @@ public class RockPaperScissorsFrame extends JFrame {
         Image rockScaled = rockIcon.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH);
         rockIcon = new ImageIcon(rockScaled);
         rockButton = new JButton(rockIcon);
+        rockButton.setActionCommand("Rock");  // Important for ActionEvent
         buttonPanel.add(rockButton);
 
         // Paper button
         paperIcon = new ImageIcon("src/paper.png");
-        Image paperScaled = paperIcon.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH);
-        paperIcon = new ImageIcon(paperScaled);
+        Image paperScaled = paperIcon.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH);paperIcon = new ImageIcon(paperScaled);
         paperButton = new JButton(paperIcon);
+        paperButton.setActionCommand("Paper");
         buttonPanel.add(paperButton);
 
         // Scissors button
@@ -83,12 +84,17 @@ public class RockPaperScissorsFrame extends JFrame {
         Image scissorsScaled = scissorsIcon.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH);
         scissorsIcon = new ImageIcon(scissorsScaled);
         scissorsButton = new JButton(scissorsIcon);
+        scissorsButton.setActionCommand("Scissors");
         buttonPanel.add(scissorsButton);
 
-        // Add listeners
-        rockButton.addActionListener(e -> game("Rock"));
-        paperButton.addActionListener(e -> game("Paper"));
-        scissorsButton.addActionListener(e -> game("Scissors"));
+        java.awt.event.ActionListener moveListener = ae -> {
+            String playerChoice = ae.getActionCommand();
+            game(playerChoice);
+        };
+
+        rockButton.addActionListener(moveListener);
+        paperButton.addActionListener(moveListener);
+        scissorsButton.addActionListener(moveListener);
 
         mainPanel.add(buttonPanel, BorderLayout.NORTH);
     }
@@ -186,7 +192,9 @@ public class RockPaperScissorsFrame extends JFrame {
     }
 
     /** Inner strategy classes **/
-
+    /**
+     * Strategy that counters the player's least used move.
+     */
     class LeastUsed implements Strategy {
         @Override
         public String getMove(String playerMove) {
@@ -194,16 +202,33 @@ public class RockPaperScissorsFrame extends JFrame {
             int paperCount = playerMoveCounts[1];
             int scissorsCount = playerMoveCounts[2];
 
+            // Determine least used move index
+            int leastIndex;
             if (rockCount <= paperCount && rockCount <= scissorsCount) {
-                return "Paper"; // beats Rock
+                leastIndex = 0; // Rock least used
             } else if (paperCount <= rockCount && paperCount <= scissorsCount) {
-                return "Scissors"; // beats Paper
+                leastIndex = 1; // Paper least used
             } else {
-                return "Rock"; // beats Scissors
+                leastIndex = 2; // Scissors least used
+            }
+
+            // Use switch to choose counter move
+            switch (leastIndex) {
+                case 0:
+                    return "Paper";     // beats Rock
+                case 1:
+                    return "Scissors";  // beats Paper
+                case 2:
+                    return "Rock";      // beats Scissors
+                default:
+                    return "Rock";      // fallback
             }
         }
     }
 
+    /**
+     * Strategy that counters the player's most used move.
+     */
     class MostUsed implements Strategy {
         @Override
         public String getMove(String playerMove) {
@@ -211,28 +236,50 @@ public class RockPaperScissorsFrame extends JFrame {
             int paperCount = playerMoveCounts[1];
             int scissorsCount = playerMoveCounts[2];
 
+            // Determine most used move index
+            int mostIndex;
             if (rockCount >= paperCount && rockCount >= scissorsCount) {
-                return "Paper"; // beats Rock
+                mostIndex = 0; // Rock most used
             } else if (paperCount >= rockCount && paperCount >= scissorsCount) {
-                return "Scissors"; // beats Paper
+                mostIndex = 1; // Paper most used
             } else {
-                return "Rock"; // beats Scissors
+                mostIndex = 2; // Scissors most used
+            }
+
+            // Use switch to choose counter move
+            switch (mostIndex) {
+                case 0:
+                    return "Paper";     // beats Rock
+                case 1:
+                    return "Scissors";  // beats Paper
+                case 2:
+                    return "Rock";      // beats Scissors
+                default:
+                    return "Rock";      // fallback
             }
         }
     }
 
+    /**
+     * Strategy that counters the player's last move.
+     */
     class LastUsed implements Strategy {
         @Override
         public String getMove(String playerMove) {
             if (lastPlayerMove == null) {
                 return "Rock"; // default on first round
             }
+
             switch (lastPlayerMove) {
-                case "Rock": return "Paper"; // beats Rock
-                case "Paper": return "Scissors"; // beats Paper
-                case "Scissors": return "Rock"; // beats Scissors
+                case "Rock":
+                    return "Paper";
+                case "Paper":
+                    return "Scissors";
+                case "Scissors":
+                    return "Rock";
+                default:
+                    return "Rock";
             }
-            return "Rock";
         }
     }
 }
